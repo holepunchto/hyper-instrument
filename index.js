@@ -16,11 +16,13 @@ class HyperInstrumentation extends ReadyResource {
     prometheusAlias,
     prometheusServiceName,
     moduleVersions = null,
-    version = null
+    version = null,
+    detailedDhtStats = false
   }) {
     super()
 
     if (swarm && dht) throw new Error('Exactly 1 of dht or swarm should be specified')
+    if (detailedDhtStats && !dht) throw new Error('detailedDhtStats requires dht')
     if (swarm) dht = swarm.dht
     if (!moduleVersions) {
       moduleVersions = [
@@ -53,7 +55,7 @@ class HyperInstrumentation extends ReadyResource {
       this.swarmStats.registerPrometheusMetrics(promClient)
     } else {
       this.dhtStats = new HyperDhtStats(dht)
-      this.dhtStats.registerPrometheusMetrics(promClient)
+      this.dhtStats.registerPrometheusMetrics(promClient, { includeDetailed: detailedDhtStats })
     }
 
     this.hypercoreStats = null
