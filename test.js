@@ -1,5 +1,6 @@
 const test = require('brittle')
 const Hyperswarm = require('hyperswarm')
+const HyperDHT = require('hyperdht')
 const setupTestnet = require('hyperdht/testnet')
 const tmpDir = require('test-tmp')
 const Corestore = require('corestore')
@@ -10,6 +11,7 @@ const HypercoreInstrument = require('.')
 const DEBUG = false
 
 test('basic happy path', async (t) => {
+  t.teardown(() => promClient.register.clear())
   const testnet = await setupTestnet()
   const { bootstrap } = testnet
   const swarm = new Hyperswarm({ bootstrap })
@@ -54,5 +56,30 @@ test('basic happy path', async (t) => {
 
   await client.close()
   await corestore.close()
+  await testnet.destroy()
+})
+
+test('detailedDhtStats exports dht_requests_per_query buckets', async (t) => {
+  t.teardown(() => promClient.register.clear())
+  const testnet = await setupTestnet()
+  const dht = new HyperDHT({ bootstrap: testnet.bootstrap })
+  const key = b4a.alloc(32)
+
+  const client = new HypercoreInstrument({
+    dht,
+    scraperPublicKey: key,
+    prometheusAlias: 'alias',
+    scraperSecret: key,
+    prometheusServiceName: 'name',
+    detailedDhtStats: true
+  })
+
+  await dht.lookup(b4a.alloc(32, 1)).finished()
+
+  const txt = await promClient.register.metrics()
+  t.ok(txt.includes('dht_requests_per_query_bucket'))
+
+  await client.close()
+  await dht.destroy()
   await testnet.destroy()
 })

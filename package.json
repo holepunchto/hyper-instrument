@@ -46,7 +46,7 @@
     "bare-prom-client": "^15.1.4",
     "hypercore-stats": "^2.0.0",
     "hyperdht-prometheus-client": "^2.2.1",
-    "hyperdht-stats": "^1.1.0",
+    "hyperdht-stats": "^1.12.0",
     "hyperswarm-stats": "^1.1.3",
     "ready-resource": "^1.1.1"
   },

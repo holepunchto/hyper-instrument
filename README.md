@@ -92,6 +92,7 @@ Optionally, `params` can also include:
 
 - `corestore`: a Corestore instance. Passing in a Corestore will set up [hypercore-stats](https://github.com/holepunchto/hypercore-stats) instrumentation
 - `moduleVersions`: a list of package names for which to expose the version number as a metric. Defaults to the core datastructure and networking libraries.
+- `detailedDhtStats`: also export the buckets of the `dht_requests_per_query` histogram, for percentiles (see [hyperdht-stats](https://github.com/holepunchto/hyperdht-stats)). They add many time series, so defaults to `false`. Requires `dht`.
 
 #### `instrumentation.promClient`
 
